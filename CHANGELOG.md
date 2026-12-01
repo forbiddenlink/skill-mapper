@@ -5,6 +5,13 @@ All notable changes to the Skill Mapper project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.1...v1.3.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** upgrade Upstash SDKs for 2026-11 security advisories ([#165](https://github.com/forbiddenlink/skill-mapper/issues/165)) ([919732f](https://github.com/forbiddenlink/skill-mapper/commit/919732f199805db2b5ce95e8bc8e20759a96ba8e))
+
 ## [1.3.1](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.0...v1.3.1) (2026-11-27)
 
 

@@ -5,6 +5,13 @@ All notable changes to the Skill Mapper project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.3](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.2...v1.3.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** patch transitive glob, terser and ws ([#169](https://github.com/forbiddenlink/skill-mapper/issues/169)) ([c69cb69](https://github.com/forbiddenlink/skill-mapper/commit/c69cb69c61ac1575b89e3562480907bc754373ba))
+
 ## [1.3.2](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.1...v1.3.2) (2026-12-01)
 
 

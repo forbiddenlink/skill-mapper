@@ -5,6 +5,14 @@ All notable changes to the Skill Mapper project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.4](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.3...v1.3.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** raise minimatch override floor to the patched release ([#175](https://github.com/forbiddenlink/skill-mapper/issues/175)) ([5eb4df9](https://github.com/forbiddenlink/skill-mapper/commit/5eb4df9d37a26e7d661e38b8d36bec28553dcbe8))
+* **release:** request workflows permission on the release app token ([#172](https://github.com/forbiddenlink/skill-mapper/issues/172)) ([53463da](https://github.com/forbiddenlink/skill-mapper/commit/53463da4e4bdb3b83de4f9c3da176d71e774b5ce))
+
 ## [1.3.3](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.2...v1.3.3) (2026-12-02)
 
 

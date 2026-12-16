@@ -90,7 +90,7 @@
     "storybook": "10.6.3",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
-    "vite": "8.3.4",
+    "vite": "8.3.7",
     "vitest": "4.1.12"
   },
   "description": "Production-grade gamified skill tree learning platform with progression tracking, achievements, and interactive challenges",

@@ -5,6 +5,23 @@ All notable changes to the Skill Mapper project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.5...v1.4.0) (2026-12-20)
+
+
+### Features
+
+* **challenge:** AI-graded explain step after the quiz ([#184](https://github.com/forbiddenlink/skill-mapper/issues/184)) ([9dc33b0](https://github.com/forbiddenlink/skill-mapper/commit/9dc33b07e932211b8dbbc664459269d7da957f5f))
+* **content:** deepen every skill to five questions and refresh links ([#189](https://github.com/forbiddenlink/skill-mapper/issues/189)) ([e8c55bf](https://github.com/forbiddenlink/skill-mapper/commit/e8c55bf828ef47060cfc8371619aeb6462016603))
+* let learners add their own skills to the tree ([#188](https://github.com/forbiddenlink/skill-mapper/issues/188)) ([51367d3](https://github.com/forbiddenlink/skill-mapper/commit/51367d3297398d2668a9bb40152c06d2ee07c8de))
+* readable atlas canvas and decluttered overlays ([#186](https://github.com/forbiddenlink/skill-mapper/issues/186)) ([c6b8a86](https://github.com/forbiddenlink/skill-mapper/commit/c6b8a86565931826b960a6868dc3dcfcd37f5134))
+* **sync:** storage slots, progress snapshot and three-way merge ([#191](https://github.com/forbiddenlink/skill-mapper/issues/191)) ([9597f26](https://github.com/forbiddenlink/skill-mapper/commit/9597f261532295099811efd2c480b7f876fb2d99))
+
+
+### Bug Fixes
+
+* **ai:** move feedback off the shut-down llama-3.3-70b model ([#183](https://github.com/forbiddenlink/skill-mapper/issues/183)) ([448910c](https://github.com/forbiddenlink/skill-mapper/commit/448910cb097dc485b7ba1c700d92df86357b32df))
+* **security:** tighten the content security policy ([#185](https://github.com/forbiddenlink/skill-mapper/issues/185)) ([5725047](https://github.com/forbiddenlink/skill-mapper/commit/572504762f9dc17f403d2f472378889f80acb9d5))
+
 ## [1.3.5](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.4...v1.3.5) (2026-12-17)
 
 

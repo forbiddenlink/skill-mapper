@@ -1,11 +1,32 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { X, Trophy, AlertTriangle, Cpu } from 'lucide-react';
+import type { SkillFeedbackResponse } from '@/lib/groq';
 import { useGameStore } from '@/lib/store';
 import { useGameSounds } from '@/hooks/use-game-sounds';
 import { useDialogA11y } from '@/hooks/use-dialog-a11y';
+
+const MIN_EXPLANATION_LENGTH = 20;
+const MAX_EXPLANATION_LENGTH = 2000;
+
+type ChallengeStatus = 'playing' | 'explain' | 'success' | 'failed';
+
+/** Null means the grader could not be reached; the quiz result then stands alone. */
+async function gradeExplanation(skillId: string, userAnswer: string): Promise<SkillFeedbackResponse | null> {
+    try {
+        const res = await fetch('/api/ai/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ skillId, userAnswer }),
+        });
+        if (!res.ok) return null;
+        return (await res.json()) as SkillFeedbackResponse;
+    } catch {
+        return null;
+    }
+}
 
 export default function ChallengeModal({
     skillId,
@@ -22,7 +43,11 @@ export default function ChallengeModal({
     const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
 
     const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
-    const [status, setStatus] = useState<'playing' | 'success' | 'failed'>('playing');
+    const [status, setStatus] = useState<ChallengeStatus>('playing');
+    const [explanation, setExplanation] = useState('');
+    const [grading, setGrading] = useState(false);
+    const [review, setReview] = useState<SkillFeedbackResponse | null>(null);
+    const [graderOffline, setGraderOffline] = useState(false);
 
     if (!skill || !skill.data.quiz) return null;
 
@@ -37,18 +62,40 @@ export default function ChallengeModal({
             if (currentQuestionIdx < quiz.length - 1) {
                 setCurrentQuestionIdx(prev => prev + 1);
             } else {
-                setStatus('success');
-                playMastery();
-                setTimeout(() => {
-                    onSuccess();
-                    onClose();
-                }, 2000);
+                setStatus('explain');
             }
         } else {
             setStatus('failed');
             playError();
         }
     };
+
+    const finish = () => {
+        onSuccess();
+        onClose();
+    };
+
+    const handleExplain = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const answer = explanation.trim();
+        if (answer.length < MIN_EXPLANATION_LENGTH || grading) return;
+
+        setGrading(true);
+        const result = await gradeExplanation(skillId, answer);
+        setGrading(false);
+
+        if (result && !result.isCorrect) {
+            setReview(result);
+            playError();
+            return;
+        }
+        setReview(result);
+        setGraderOffline(result === null);
+        setStatus('success');
+        playMastery();
+    };
+
+    const explanationReady = explanation.trim().length >= MIN_EXPLANATION_LENGTH;
 
     return (
         <AnimatePresence>
@@ -120,6 +167,50 @@ export default function ChallengeModal({
                             </motion.div>
                         )}
 
+                        {status === 'explain' && (
+                            <motion.form
+                                initial={{ x: 20, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                onSubmit={handleExplain}
+                            >
+                                <div className="mb-2 font-mono text-xs text-text-muted">
+                                    Final step
+                                </div>
+                                <label htmlFor="challenge-explanation" className="mb-4 block text-lg font-medium text-foreground">
+                                    In your own words, what is {skill.data.title} and when would you use it?
+                                </label>
+                                <textarea
+                                    id="challenge-explanation"
+                                    value={explanation}
+                                    onChange={(event) => setExplanation(event.target.value)}
+                                    maxLength={MAX_EXPLANATION_LENGTH}
+                                    rows={5}
+                                    disabled={grading}
+                                    aria-describedby={review ? 'challenge-review' : undefined}
+                                    className="panel-base w-full resize-none rounded-[10px] border border-white/12 p-3 text-sm text-foreground focus:border-signal/60 focus:outline-none"
+                                />
+                                {review && (
+                                    <div id="challenge-review" role="status" className="mt-3 rounded-[10px] border border-alert-red/40 bg-alert-red/10 p-3 text-sm text-foreground/90">
+                                        <p>{review.feedback}</p>
+                                        {review.nextSteps && review.nextSteps.length > 0 && (
+                                            <ul className="mt-2 list-disc space-y-1 pl-5 text-text-muted">
+                                                {review.nextSteps.map((step) => (
+                                                    <li key={step}>{step}</li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </div>
+                                )}
+                                <button
+                                    type="submit"
+                                    disabled={!explanationReady || grading}
+                                    className="btn-primary mt-4 w-full px-6 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {grading ? 'Checking…' : review ? 'Try again' : 'Submit'}
+                                </button>
+                            </motion.form>
+                        )}
+
                         {status === 'success' && (
                             <div className="text-center py-8">
                                 <motion.div
@@ -130,7 +221,13 @@ export default function ChallengeModal({
                                     <Trophy size={40} />
                                 </motion.div>
                                 <h3 className="font-display mb-2 text-2xl font-bold text-foreground">Mastery verified</h3>
-                                <p className="text-text-muted">Skill cleared. Awarding XP…</p>
+                                <p role="status" className="text-text-muted">
+                                    {review?.feedback ??
+                                        (graderOffline ? 'Explanation check is offline, so the quiz result stands.' : 'Skill cleared.')}
+                                </p>
+                                <button type="button" onClick={finish} className="btn-primary mt-6 px-6">
+                                    Claim XP
+                                </button>
                             </div>
                         )}
 

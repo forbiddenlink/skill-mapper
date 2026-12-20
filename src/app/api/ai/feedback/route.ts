@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSkillFeedback, skillFeedbackRequestSchema } from '@/lib/groq';
+import { explainRequestSchema, getSkillFeedback } from '@/lib/groq';
+import { getRawSkillNodes } from '@/lib/skill-data';
 import { checkGlobalDailyCap, checkRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: 'Request body must be JSON.' }, { status: 400 });
     }
 
-    const parsed = skillFeedbackRequestSchema.safeParse(raw);
+    const parsed = explainRequestSchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -53,6 +54,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         },
         { status: 400 }
       );
+    }
+
+    const skill = getRawSkillNodes().find((node) => node.id === parsed.data.skillId);
+    if (!skill) {
+      return NextResponse.json({ error: 'Unknown skill.' }, { status: 404 });
     }
 
     // Global daily ceiling on paid calls; fails closed if Redis is unavailable.
@@ -70,7 +76,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const feedback = await getSkillFeedback(parsed.data);
+    const feedback = await getSkillFeedback({
+      skillName: skill.data.title,
+      skillCategory: skill.data.category,
+      challengeType: 'concept',
+      correctAnswer: skill.data.description,
+      userAnswer: parsed.data.userAnswer,
+    });
 
     return NextResponse.json(feedback);
   } catch (error) {

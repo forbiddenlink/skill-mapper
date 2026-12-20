@@ -164,3 +164,73 @@ test.describe('PWA Functionality', () => {
     expect([200, 404]).toContain(swResponse.status());
   });
 });
+
+test.describe('Skill challenge', () => {
+  // A fresh browser context has no saved progress, so onboarding always opens.
+  async function openTree(page: Page) {
+    await page.goto('/');
+    await page.waitForSelector('.react-flow', { timeout: 10000 });
+    await page.getByRole('button', { name: /skip and start from scratch/i }).click({ timeout: 15000 });
+    await expect(page.locator('.fixed.inset-0')).toHaveCount(0);
+  }
+
+  // The tree only renders nodes inside the viewport, so fit it before asserting on a node.
+  // dispatchEvent: the bottom-left dock overlaps the React Flow controls at this viewport.
+  async function nodeAfterFitView(page: Page, name: string) {
+    await page.getByRole('button', { name: 'fit view' }).dispatchEvent('click');
+    return page.getByRole('group', { name });
+  }
+
+  async function passQuizFor(page: Page, title: string) {
+    // The coach card opens the skill wherever it sits in the canvas.
+    await page.getByRole('button', { name: new RegExp(`Start with .${title}.`) }).click();
+    await page.getByRole('button', { name: 'Start learning' }).click();
+    await page.getByRole('button', { name: 'Take challenge' }).click();
+
+    const challenge = page.getByRole('dialog', { name: 'Skill challenge' });
+    await challenge.getByRole('button', { name: /<h1>/ }).click();
+    await challenge.getByRole('button', { name: /^C\s*alt$/ }).click();
+    return challenge;
+  }
+
+  test('mastering a skill through quiz and explanation unlocks its dependents', async ({ page }) => {
+    await page.route('**/api/ai/feedback', (route) =>
+      route.fulfill({
+        json: { isCorrect: true, feedback: 'Clear and accurate explanation.', encouragement: 'Nice.' },
+      })
+    );
+
+    await openTree(page);
+    await expect(await nodeAfterFitView(page, 'JavaScript ESNext, locked')).toBeAttached();
+    const challenge = await passQuizFor(page, 'Web Standards');
+
+    await challenge
+      .getByRole('textbox', { name: /in your own words/i })
+      .fill('Semantic HTML and ARIA make pages usable by screen readers and search engines.');
+    await challenge.getByRole('button', { name: 'Submit' }).click();
+
+    await expect(challenge.getByText('Clear and accurate explanation.')).toBeVisible();
+    await challenge.getByRole('button', { name: 'Claim XP' }).click();
+
+    await page.getByRole('button', { name: 'Close skill details' }).click();
+    await expect(await nodeAfterFitView(page, 'Web Standards, mastered')).toBeAttached();
+    await expect(page.getByRole('group', { name: 'JavaScript ESNext, available to start' })).toBeAttached();
+  });
+
+  test('a rejected explanation keeps the skill unmastered and shows feedback', async ({ page }) => {
+    await page.route('**/api/ai/feedback', (route) =>
+      route.fulfill({
+        json: { isCorrect: false, feedback: 'This describes CSS, not HTML semantics.', encouragement: 'Try again.' },
+      })
+    );
+
+    await openTree(page);
+    const challenge = await passQuizFor(page, 'Web Standards');
+    await challenge.getByRole('textbox', { name: /in your own words/i }).fill('It is how you make text blue with styles.');
+    await challenge.getByRole('button', { name: 'Submit' }).click();
+
+    await expect(challenge.getByText('This describes CSS, not HTML semantics.')).toBeVisible();
+    await expect(challenge.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(challenge.getByRole('button', { name: 'Claim XP' })).toHaveCount(0);
+  });
+});

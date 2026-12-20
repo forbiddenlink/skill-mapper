@@ -188,8 +188,12 @@ test.describe('Skill challenge', () => {
     await page.getByRole('button', { name: 'Take challenge' }).click();
 
     const challenge = page.getByRole('dialog', { name: 'Skill challenge' });
+    // Every Web Standards question must be answered correctly to reach the explain step.
     await challenge.getByRole('button', { name: /<h1>/ }).click();
     await challenge.getByRole('button', { name: /^C\s*alt$/ }).click();
+    await challenge.getByRole('button', { name: /navigation landmark/ }).click();
+    await challenge.getByRole('button', { name: /no native HTML element/ }).click();
+    await challenge.getByRole('button', { name: /unique, descriptive <title>/ }).click();
     return challenge;
   }
 

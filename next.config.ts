@@ -76,6 +76,11 @@ const config = withPWA({
       },
     },
     {
+      // Sign-in and saved progress belong to one account; a cached copy could show another's.
+      urlPattern: /\/api\/(auth|progress)(\/|$)/i,
+      handler: 'NetworkOnly',
+    },
+    {
       urlPattern: /\/api\/.*$/i,
       handler: 'NetworkFirst',
       method: 'GET',

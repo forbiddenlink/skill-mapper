@@ -43,6 +43,8 @@ export interface UserSlice {
     completedDailyChallenges: string[];
     bossProgress: Record<string, BossProgressEntry>;
     hasOnboarded: boolean;
+    /** Bumped by every reset, so sync can tell a reset apart from lost progress. */
+    resetGeneration: number;
 
     completeOnboarding: () => void;
     getLevelInfo: () => LevelInfo;
@@ -81,6 +83,7 @@ export const createUserSlice: StateCreator<UserHost, [], [], UserSlice> = (set, 
     completedDailyChallenges: [],
     bossProgress: {},
     hasOnboarded: false,
+    resetGeneration: 0,
 
     completeOnboarding: () => set({ hasOnboarded: true }),
 
@@ -362,6 +365,7 @@ export const createUserSlice: StateCreator<UserHost, [], [], UserSlice> = (set, 
             completedDailyChallenges: [],
             bossProgress: {},
             hasOnboarded: false,
+            resetGeneration: get().resetGeneration + 1,
             history: [],
             historyIndex: -1,
         });

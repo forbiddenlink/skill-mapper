@@ -6,9 +6,15 @@
 const DB_NAME = 'skill-mapper-db';
 const DB_VERSION = 1;
 const STORE_NAME = 'game-state';
+const GUEST_RECORD = 'current';
+const FALLBACK_KEY = 'skill-mapper-storage';
+
+function fallbackKey(key: string): string {
+    return key === GUEST_RECORD ? FALLBACK_KEY : `${FALLBACK_KEY}:${key}`;
+}
 
 export interface StoredGameState {
-    id: string; // Always 'current' for single-user app
+    id: string; // 'current' for the guest save, 'user:<id>' for a signed-in account
     timestamp: number;
     version: number;
     state: unknown;
@@ -36,14 +42,14 @@ class IndexedDBHelper {
         return this.dbPromise;
     }
 
-    async saveState(state: unknown): Promise<void> {
+    async saveState(state: unknown, key: string = GUEST_RECORD): Promise<void> {
         try {
             const db = await this.getDB();
             const transaction = db.transaction([STORE_NAME], 'readwrite');
             const store = transaction.objectStore(STORE_NAME);
 
             const data: StoredGameState = {
-                id: 'current',
+                id: key,
                 timestamp: Date.now(),
                 version: 1,
                 state,
@@ -57,18 +63,18 @@ class IndexedDBHelper {
         } catch (error) {
             console.error('Failed to save state to IndexedDB:', error);
             // Fallback to localStorage
-            this.fallbackSave(state);
+            this.fallbackSave(state, key);
         }
     }
 
-    async loadState(): Promise<unknown> {
+    async loadState(key: string = GUEST_RECORD): Promise<unknown> {
         try {
             const db = await this.getDB();
             const transaction = db.transaction([STORE_NAME], 'readonly');
             const store = transaction.objectStore(STORE_NAME);
 
             const data = await new Promise<StoredGameState | undefined>((resolve, reject) => {
-                const request = store.get('current');
+                const request = store.get(key);
                 request.onsuccess = () => resolve(request.result);
                 request.onerror = () => reject(new Error(request.error?.message || 'Failed to load state'));
             });
@@ -77,18 +83,18 @@ class IndexedDBHelper {
         } catch (error) {
             console.error('Failed to load state from IndexedDB:', error);
             // Fallback to localStorage
-            return this.fallbackLoad();
+            return this.fallbackLoad(key);
         }
     }
 
-    async clearState(): Promise<void> {
+    async clearState(key: string = GUEST_RECORD): Promise<void> {
         try {
             const db = await this.getDB();
             const transaction = db.transaction([STORE_NAME], 'readwrite');
             const store = transaction.objectStore(STORE_NAME);
 
             await new Promise<void>((resolve, reject) => {
-                const request = store.delete('current');
+                const request = store.delete(key);
                 request.onsuccess = () => resolve();
                 request.onerror = () => reject(new Error(request.error?.message || 'Failed to clear state'));
             });
@@ -121,17 +127,17 @@ class IndexedDBHelper {
     }
 
     // Fallback methods for browsers without IndexedDB support
-    private fallbackSave(state: unknown): void {
+    private fallbackSave(state: unknown, key: string): void {
         try {
-            localStorage.setItem('skill-mapper-storage', JSON.stringify(state));
+            localStorage.setItem(fallbackKey(key), JSON.stringify(state));
         } catch (error) {
             console.error('Failed to save to localStorage:', error);
         }
     }
 
-    private fallbackLoad(): unknown {
+    private fallbackLoad(key: string): unknown {
         try {
-            const data = localStorage.getItem('skill-mapper-storage');
+            const data = localStorage.getItem(fallbackKey(key));
             return data ? JSON.parse(data) : null;
         } catch (error) {
             console.error('Failed to load from localStorage:', error);

@@ -5,6 +5,13 @@ All notable changes to the Skill Mapper project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0](https://github.com/forbiddenlink/skill-mapper/compare/v1.4.0...v1.5.0) (2026-12-20)
+
+
+### Features
+
+* add privacy policy and terms pages ([#192](https://github.com/forbiddenlink/skill-mapper/issues/192)) ([3ce3fe9](https://github.com/forbiddenlink/skill-mapper/commit/3ce3fe9fe6a93e9a2f47a382627f7f5a1ba6d439))
+
 ## [1.4.0](https://github.com/forbiddenlink/skill-mapper/compare/v1.3.5...v1.4.0) (2026-12-20)
 
 

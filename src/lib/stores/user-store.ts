@@ -1,6 +1,7 @@
 import { StateCreator } from 'zustand';
 import { fireConfetti } from '../confetti';
-import { getInitialSkills, type SkillStatus } from '../skill-data';
+import { type SkillStatus } from '../skill-data';
+import { buildCatalog } from '../custom-skills';
 import {
     calculateSkillXp,
     calculateLevel,
@@ -343,8 +344,9 @@ export const createUserSlice: StateCreator<UserHost, [], [], UserSlice> = (set, 
     },
 
     resetProgress: () => {
+        // Custom skills are the learner's content, not progress, so a reset keeps them.
         set({
-            nodes: getInitialSkills(),
+            nodes: buildCatalog(get().customSkills),
             userXP: 0,
             userLevel: 1,
             unlockedBadges: [],

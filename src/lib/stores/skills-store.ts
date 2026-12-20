@@ -2,15 +2,22 @@ import { StateCreator } from 'zustand';
 import {
     SkillNode,
     getInitialSkills,
-    getElkLayoutedSkills,
     SkillStatus,
     SkillCategory,
     INITIAL_EDGES,
 } from '../skill-data';
+import { applyElkLayout as layoutWithElk } from '../elk-layout';
+import {
+    appendCustomSkillNode,
+    buildCatalog,
+    buildCatalogEdges,
+    validateCustomSkills,
+    type CustomSkill,
+} from '../custom-skills';
 import { Edge, NodeChange, EdgeChange, applyNodeChanges, applyEdgeChanges } from 'reactflow';
 import { config } from '../config';
 import type { RecommendedSkill, RecommendationReason } from './types';
-import { applyPositions, unlockEligibleSkills } from './node-merge';
+import { applyPositions, mergeSavedProgress, unlockEligibleSkills } from './node-merge';
 
 export interface SkillsSlice {
     nodes: SkillNode[];
@@ -23,6 +30,8 @@ export interface SkillsSlice {
      * predate decay get the upgrade time, so old mastery is not all flagged at once.
      */
     decayClockStartedAt: number;
+    /** Skills the learner added. Shipped skills come from the catalog, never from here. */
+    customSkills: CustomSkill[];
 
     onNodesChange: (changes: NodeChange[]) => void;
     onEdgesChange: (changes: EdgeChange[]) => void;
@@ -33,6 +42,9 @@ export interface SkillsSlice {
     calculateRecommendations: () => void;
     dismissRecommendation: (skillId: string) => void;
     applyElkLayout: () => Promise<void>;
+    addCustomSkill: (skill: CustomSkill) => { ok: true } | { ok: false; error: string };
+    removeCustomSkill: (id: string) => { ok: true } | { ok: false; error: string };
+    replaceCustomSkills: (skills: CustomSkill[]) => { ok: true } | { ok: false; error: string };
 }
 
 export const createSkillsSlice: StateCreator<SkillsSlice, [], [], SkillsSlice> = (set, get) => ({
@@ -42,6 +54,7 @@ export const createSkillsSlice: StateCreator<SkillsSlice, [], [], SkillsSlice> =
     recommendations: [],
     lastCalculated: 0,
     decayClockStartedAt: 0,
+    customSkills: [],
 
     onNodesChange: (changes) => {
         set({
@@ -235,8 +248,48 @@ export const createSkillsSlice: StateCreator<SkillsSlice, [], [], SkillsSlice> =
     },
 
     applyElkLayout: async () => {
-        const layoutedNodes = await getElkLayoutedSkills();
-        // Positions only: the layout is built from the raw catalog and would reset progress.
+        const { nodes, edges } = get();
+        const layoutedNodes = await layoutWithElk(nodes, edges);
+        // Positions only: progress may have changed while the layout ran.
         set((state) => ({ nodes: applyPositions(state.nodes, layoutedNodes) }));
+    },
+
+    addCustomSkill: (skill) => {
+        const next = [...get().customSkills, skill];
+        const result = validateCustomSkills(next);
+        if (!result.ok) return result;
+        const nodes = appendCustomSkillNode(get().nodes, skill);
+        set({ customSkills: next, nodes, edges: buildCatalogEdges(nodes) });
+        void get().applyElkLayout();
+        return { ok: true };
+    },
+
+    removeCustomSkill: (id) => {
+        const { customSkills } = get();
+        const dependent = customSkills.find((s) => s.prerequisites.includes(id));
+        if (dependent) {
+            return { ok: false, error: `"${dependent.title}" requires this skill. Remove it first.` };
+        }
+        const next = customSkills.filter((s) => s.id !== id);
+        set((state) => {
+            const nodes = state.nodes.filter((n) => n.id !== id);
+            return {
+                customSkills: next,
+                nodes,
+                edges: buildCatalogEdges(nodes),
+                selectedSkillId: state.selectedSkillId === id ? null : state.selectedSkillId,
+            };
+        });
+        return { ok: true };
+    },
+
+    replaceCustomSkills: (skills) => {
+        const result = validateCustomSkills(skills);
+        if (!result.ok) return result;
+        // Progress on skills that survive the import (same id) is kept.
+        const nodes = unlockEligibleSkills(mergeSavedProgress(get().nodes, buildCatalog(skills)));
+        set({ customSkills: skills, nodes, edges: buildCatalogEdges(nodes), selectedSkillId: null });
+        void get().applyElkLayout();
+        return { ok: true };
     },
 });

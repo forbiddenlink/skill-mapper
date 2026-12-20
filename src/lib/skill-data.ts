@@ -2567,7 +2567,7 @@ const RAW_SKILLS: Omit<SkillNode, 'position'>[] = [
 // Uses ELK.js for optimal hierarchical layout with edge crossing minimization.
 // Fallback barycenter heuristic is used for initial synchronous render.
 
-import { applyElkLayout, applyFallbackLayout } from './elk-layout';
+import { applyFallbackLayout } from './elk-layout';
 
 /**
  * Get raw skill nodes without positions (for ELK layout).
@@ -2588,17 +2588,9 @@ export const getInitialSkills = (): SkillNode[] => {
     return applyFallbackLayout(nodes);
 };
 
-/**
- * Apply ELK hierarchical layout to skill nodes.
- * Returns nodes with optimized positions that minimize edge crossings.
- */
-export const getElkLayoutedSkills = async (): Promise<SkillNode[]> => {
-    const nodes = getRawSkillNodes();
-    return applyElkLayout(nodes, INITIAL_EDGES);
-};
-
-// Auto-generate edges based on prerequisites
-export const INITIAL_EDGES: Edge[] = RAW_SKILLS.flatMap(skill =>
+/** One edge per prerequisite link, from the prerequisite to the skill that needs it. */
+export const buildPrerequisiteEdges = (skills: Pick<SkillNode, 'id' | 'data'>[]): Edge[] =>
+    skills.flatMap(skill =>
     skill.data.prerequisites.map(reqId => ({
         id: `e-${reqId}-${skill.id}`,
         source: reqId,
@@ -2608,3 +2600,6 @@ export const INITIAL_EDGES: Edge[] = RAW_SKILLS.flatMap(skill =>
         style: { stroke: '#4b5563', strokeWidth: 2 },
     }))
 );
+
+// Auto-generate edges based on prerequisites
+export const INITIAL_EDGES: Edge[] = buildPrerequisiteEdges(RAW_SKILLS);

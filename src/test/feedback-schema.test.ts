@@ -1,17 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { skillFeedbackRequestSchema, skillFeedbackResponseSchema } from '@/lib/groq';
+import { explainRequestSchema, skillFeedbackResponseSchema } from '@/lib/groq';
 
-const valid = { skillName: 'React', skillCategory: 'frontend', userAnswer: 'hooks', challengeType: 'quiz' };
+const valid = { skillId: 'react-core', userAnswer: 'Components re-render when state changes.' };
 
 describe('feedback request schema', () => {
     it('accepts a normal request', () => {
-        expect(skillFeedbackRequestSchema.safeParse(valid).success).toBe(true);
+        expect(explainRequestSchema.safeParse(valid).success).toBe(true);
     });
-    it('rejects oversize answers, unknown challenge types and missing fields', () => {
-        expect(skillFeedbackRequestSchema.safeParse({ ...valid, userAnswer: 'x'.repeat(2001) }).success).toBe(false);
-        expect(skillFeedbackRequestSchema.safeParse({ ...valid, challengeType: 'essay' }).success).toBe(false);
-        expect(skillFeedbackRequestSchema.safeParse({ ...valid, skillName: '' }).success).toBe(false);
-        expect(skillFeedbackRequestSchema.safeParse({ ...valid, userAnswer: 42 }).success).toBe(false);
+    it('rejects oversize answers, blank fields and wrong types', () => {
+        expect(explainRequestSchema.safeParse({ ...valid, userAnswer: 'x'.repeat(2001) }).success).toBe(false);
+        expect(explainRequestSchema.safeParse({ ...valid, userAnswer: '   ' }).success).toBe(false);
+        expect(explainRequestSchema.safeParse({ ...valid, skillId: '' }).success).toBe(false);
+        expect(explainRequestSchema.safeParse({ ...valid, userAnswer: 42 }).success).toBe(false);
+    });
+    it('drops a client-supplied answer key', () => {
+        const parsed = explainRequestSchema.parse({ ...valid, correctAnswer: 'anything' });
+        expect(parsed).not.toHaveProperty('correctAnswer');
     });
 });
 

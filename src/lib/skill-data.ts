@@ -1631,8 +1631,9 @@ export const getElkLayoutedSkills = async (): Promise<SkillNode[]> => {
     return applyElkLayout(nodes, INITIAL_EDGES);
 };
 
-// Auto-generate edges based on prerequisites
-export const INITIAL_EDGES: Edge[] = RAW_SKILLS.flatMap(skill =>
+/** One edge per prerequisite link, from the prerequisite to the skill that needs it. */
+export const buildPrerequisiteEdges = (skills: Pick<SkillNode, 'id' | 'data'>[]): Edge[] =>
+    skills.flatMap(skill =>
     skill.data.prerequisites.map(reqId => ({
         id: `e-${reqId}-${skill.id}`,
         source: reqId,
@@ -1642,3 +1643,6 @@ export const INITIAL_EDGES: Edge[] = RAW_SKILLS.flatMap(skill =>
         style: { stroke: '#4b5563', strokeWidth: 2 },
     }))
 );
+
+// Auto-generate edges based on prerequisites
+export const INITIAL_EDGES: Edge[] = buildPrerequisiteEdges(RAW_SKILLS);

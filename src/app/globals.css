@@ -334,6 +334,30 @@ textarea {
   }
 }
 
+.react-flow .react-flow__controls {
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.react-flow .react-flow__controls-button {
+  width: 32px;
+  height: 32px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: var(--surface-2);
+  color: var(--foreground);
+  fill: currentColor;
+}
+
+.react-flow .react-flow__controls-button:hover {
+  background: var(--surface-3);
+}
+
+.react-flow .react-flow__controls-button svg {
+  max-width: 13px;
+  max-height: 13px;
+  fill: currentColor;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

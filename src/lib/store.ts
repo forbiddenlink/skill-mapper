@@ -7,7 +7,7 @@ import { createSkillsSlice, type SkillsSlice } from './stores/skills-store';
 import { createUserSlice, type UserSlice } from './stores/user-store';
 import { idbStateStorage } from './stores/idb-storage';
 import { mergeSavedProgress } from './stores/node-merge';
-import { getInitialSkills, INITIAL_EDGES } from './skill-data';
+import { buildCatalog, buildCatalogEdges, sanitizeStoredCustomSkills } from './custom-skills';
 
 export type { RecommendedSkill, RecommendationReason } from './stores/types';
 
@@ -26,7 +26,7 @@ export const useGameStore = create<GameState>()(
         }),
         {
             name: config.storage.key,
-            version: 6,
+            version: 7,
             storage: createJSONStorage(() => idbStateStorage),
             partialize: (state) => ({
                 nodes: state.nodes,
@@ -46,6 +46,7 @@ export const useGameStore = create<GameState>()(
                 musicEnabled: state.musicEnabled,
                 hasOnboarded: state.hasOnboarded,
                 decayClockStartedAt: state.decayClockStartedAt,
+                customSkills: state.customSkills,
             }),
             migrate: (persistedState: unknown, version: number) => {
                 const state = persistedState as Partial<GameState>;
@@ -79,6 +80,9 @@ export const useGameStore = create<GameState>()(
                     // mastery gets a full window instead of flipping to "needs review" at once.
                     next = { ...next, decayClockStartedAt: Date.now() };
                 }
+                if (version < 7) {
+                    next = { ...next, customSkills: next.customSkills ?? [] };
+                }
                 return next as GameState;
             },
             // Progress comes from the save; skill content and edges come from the catalog.
@@ -86,11 +90,14 @@ export const useGameStore = create<GameState>()(
                 const saved = (persistedState ?? {}) as Partial<GameState> & { edges?: unknown };
                 const { edges: _staleEdges, ...rest } = saved;
                 void _staleEdges;
+                const customSkills = sanitizeStoredCustomSkills(saved.customSkills);
+                const nodes = mergeSavedProgress(saved.nodes, buildCatalog(customSkills));
                 return {
                     ...currentState,
                     ...rest,
-                    nodes: mergeSavedProgress(saved.nodes, getInitialSkills()),
-                    edges: INITIAL_EDGES,
+                    customSkills,
+                    nodes,
+                    edges: buildCatalogEdges(nodes),
                 };
             },
         }

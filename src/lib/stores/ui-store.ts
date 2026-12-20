@@ -1,6 +1,6 @@
 import { StateCreator } from 'zustand';
 
-export type FeaturesHubView = 'challenges' | 'streaks' | 'paths' | 'bosses' | null;
+export type FeaturesHubView = 'challenges' | 'streaks' | 'paths' | 'bosses' | 'custom' | null;
 
 export interface UISlice {
     soundEnabled: boolean;

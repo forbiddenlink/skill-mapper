@@ -2,9 +2,10 @@
 
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Map, Trophy, Flame, Target, X } from 'lucide-react';
+import { Map, Trophy, Flame, Target, Sprout, X } from 'lucide-react';
 import { LearningPaths } from './LearningPaths';
 import { BossBattles } from './BossBattles';
+import { CustomSkills } from './CustomSkills';
 import { DailyChallenges } from './DailyChallenges';
 import { StreakTracker } from './StreakTracker';
 import EmptyStateCoach from './EmptyStateCoach';
@@ -35,6 +36,7 @@ export function FeaturesHub() {
         { id: 'streaks' as const, icon: Flame, label: 'Streaks', tone: 'text-reward' },
         { id: 'paths' as const, icon: Map, label: 'Learning Paths', tone: 'text-progress' },
         { id: 'bosses' as const, icon: Trophy, label: 'Boss Battles', tone: 'text-mastery' },
+        { id: 'custom' as const, icon: Sprout, label: 'My Skills', tone: 'text-progress' },
     ];
     const activeLabel = features.find((feature) => feature.id === activeView)?.label ?? 'Features Hub';
 
@@ -108,6 +110,7 @@ export function FeaturesHub() {
                                 {activeView === 'streaks' && <StreakTracker />}
                                 {activeView === 'paths' && <LearningPaths />}
                                 {activeView === 'bosses' && <BossBattles />}
+                                {activeView === 'custom' && <CustomSkills />}
                             </div>
                         </motion.div>
                     </motion.div>

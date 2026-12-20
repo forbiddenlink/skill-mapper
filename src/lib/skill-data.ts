@@ -1601,7 +1601,7 @@ const RAW_SKILLS: Omit<SkillNode, 'position'>[] = [
 // Uses ELK.js for optimal hierarchical layout with edge crossing minimization.
 // Fallback barycenter heuristic is used for initial synchronous render.
 
-import { applyElkLayout, applyFallbackLayout } from './elk-layout';
+import { applyFallbackLayout } from './elk-layout';
 
 /**
  * Get raw skill nodes without positions (for ELK layout).
@@ -1620,15 +1620,6 @@ export const getRawSkillNodes = (): SkillNode[] => {
 export const getInitialSkills = (): SkillNode[] => {
     const nodes = getRawSkillNodes();
     return applyFallbackLayout(nodes);
-};
-
-/**
- * Apply ELK hierarchical layout to skill nodes.
- * Returns nodes with optimized positions that minimize edge crossings.
- */
-export const getElkLayoutedSkills = async (): Promise<SkillNode[]> => {
-    const nodes = getRawSkillNodes();
-    return applyElkLayout(nodes, INITIAL_EDGES);
 };
 
 /** One edge per prerequisite link, from the prerequisite to the skill that needs it. */

@@ -1,4 +1,4 @@
-import { getRawSkillNodes, INITIAL_EDGES, type SkillTier } from '@/lib/skill-data';
+import { getRawSkillNodes, INITIAL_EDGES, SKILL_TIERS } from '@/lib/skill-data';
 
 /**
  * A faithful, static rendering of the real skill graph (src/lib/skill-data.ts).
@@ -8,13 +8,7 @@ import { getRawSkillNodes, INITIAL_EDGES, type SkillTier } from '@/lib/skill-dat
  * its prerequisites are mastered.
  */
 
-const TIERS: { id: SkillTier; label: string }[] = [
-    { id: 'foundation', label: 'Foundation' },
-    { id: 'frontend-2', label: 'Frontend' },
-    { id: 'backend-data', label: 'Backend + data' },
-    { id: 'ai-engineer', label: 'AI engineer' },
-    { id: 'systems', label: 'Systems' },
-];
+const TIERS = SKILL_TIERS;
 
 const W = 1180;
 const ROW = 25;

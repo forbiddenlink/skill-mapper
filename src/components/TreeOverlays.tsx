@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useGameStore } from '@/lib/store';
 import KeyboardShortcutsModal from '@/components/KeyboardShortcutsModal';
 import StatsPanel from '@/components/StatsPanel';
 import AnalyticsDashboard from '@/components/AnalyticsDashboard';
@@ -17,6 +18,10 @@ export default function TreeOverlays() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // The canvas coach is for a first session only; afterwards it just covers the map.
+  const isFirstSession = useGameStore(
+    (s) => !s.nodes.some((n) => n.data.status === 'mastered')
+  );
 
   return (
     <>
@@ -42,11 +47,13 @@ export default function TreeOverlays() {
       />
       <RecommendedSkills />
       <FeaturesHub />
-      <div className="pointer-events-none fixed bottom-24 left-3 z-20 hidden w-72 sm:bottom-28 sm:left-6 md:block">
-        <div className="pointer-events-auto">
-          <EmptyStateCoach compact />
+      {isFirstSession && (
+        <div className="pointer-events-none fixed left-6 top-[16.5rem] z-20 hidden w-72 md:block">
+          <div className="pointer-events-auto">
+            <EmptyStateCoach compact />
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

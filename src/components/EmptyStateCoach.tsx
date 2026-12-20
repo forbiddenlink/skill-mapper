@@ -74,7 +74,8 @@ export default function EmptyStateCoach({ compact = false }: { compact?: boolean
       <p className="mb-4 text-sm text-text-muted">{message}</p>
 
       <ul className="space-y-2">
-        {tips.map((tip) => (
+        {/* The canvas copy keeps only the next step; the dock already links the rest. */}
+        {(compact ? tips.slice(0, 1) : tips).map((tip) => (
           <li key={tip.title}>
             <button
               type="button"

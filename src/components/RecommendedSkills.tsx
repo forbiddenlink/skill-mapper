@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useGameStore, RecommendationReason } from '@/lib/store';
-import { Sparkles, TrendingUp, Target, Zap, Award, X } from 'lucide-react';
+import { Sparkles, TrendingUp, Target, Zap, Award, X, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 const reasonIcons: Record<RecommendationReason, typeof Sparkles> = {
@@ -36,6 +36,7 @@ export default function RecommendedSkills() {
   const dismissRecommendation = useGameStore((state) => state.dismissRecommendation);
   const selectSkill = useGameStore((state) => state.selectSkill);
   const openFeaturesHub = useGameStore((state) => state.openFeaturesHub);
+  const [expanded, setExpanded] = useState(true);
   
   // Calculate recommendations on mount and when nodes change
   useEffect(() => {
@@ -62,7 +63,7 @@ export default function RecommendedSkills() {
   };
   
   return (
-    <div className="fixed bottom-[9.5rem] right-14 z-30 hidden max-w-sm sm:block md:bottom-8 md:right-[5.5rem] lg:right-[6rem]">
+    <div className="fixed bottom-[9.5rem] right-14 z-30 hidden w-80 sm:block md:bottom-8 md:right-[5.5rem] lg:right-[6rem]">
       <AnimatePresence>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -70,14 +71,24 @@ export default function RecommendedSkills() {
           className="panel-strong overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center gap-2 border-b border-signal/25 bg-signal/10 px-4 py-3">
-            <Sparkles className="h-5 w-5 text-signal" aria-hidden="true" />
-            <h2 className="font-display text-sm font-semibold text-signal">Recommendations</h2>
-            <span className="ml-auto font-mono text-xs text-text-muted">{recommendations.length} suggested</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="flex w-full items-center gap-2 border-b border-white/10 px-4 py-2.5 text-left hover:bg-surface-3/40"
+          >
+            <Sparkles className="h-4 w-4 text-signal" aria-hidden="true" />
+            <h2 className="font-display text-sm font-semibold text-foreground">Next up</h2>
+            <span className="ml-auto font-mono text-[11px] text-text-muted">{recommendations.length}</span>
+            <ChevronDown
+              className={`h-4 w-4 text-text-muted transition-transform ${expanded ? '' : '-rotate-90'}`}
+              aria-hidden="true"
+            />
+          </button>
           
           {/* Recommendations List */}
-          <div className="max-h-96 overflow-y-auto">
+          {expanded && (
+          <div className="max-h-72 overflow-y-auto">
             {recommendations.map((rec, index) => {
               const skill = nodes.find(n => n.id === rec.skillId);
               if (!skill) return null;
@@ -92,7 +103,7 @@ export default function RecommendedSkills() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ delay: index * 0.05 }}
-                  className={`group relative cursor-pointer border-b border-white/10 p-4 transition-colors hover:bg-surface-3/40 ${
+                  className={`group relative cursor-pointer border-b border-white/10 px-4 py-3 transition-colors hover:bg-surface-3/40 ${
                     isDecay ? 'bg-reward/5' : ''
                   }`}
                   onClick={() => handleSkillClick(rec.skillId)}
@@ -112,7 +123,7 @@ export default function RecommendedSkills() {
                   {/* Content */}
                   <div className="flex items-start gap-3">
                     {/* Icon */}
-                    <div className={`shrink-0 rounded-[8px] border p-2 ${
+                    <div className={`shrink-0 rounded-[8px] border p-1.5 ${
                       isDecay ? 'border-reward/25 bg-reward/15' : 'border-signal/25 bg-signal/10'
                     }`}>
                       <Icon className={`h-4 w-4 ${
@@ -135,11 +146,7 @@ export default function RecommendedSkills() {
                         </span>
                       </div>
                       
-                      <p className="mb-1 text-xs text-text-muted">
-                        {reasonDescriptions[rec.reason]}
-                      </p>
-                      
-                      <div className="flex items-center gap-2 text-xs">
+                      <div className="flex items-center gap-2 text-xs" title={reasonDescriptions[rec.reason]}>
                         <span className="text-text-muted">{skill.data.category}</span>
                         <span className="text-text-muted">•</span>
                         <span className="text-text-muted">{skill.data.xpReward} XP</span>
@@ -164,10 +171,11 @@ export default function RecommendedSkills() {
               );
             })}
           </div>
+          )}
           
           {/* Footer */}
-          <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-black/20 px-4 py-2 text-xs text-text-muted">
-            <span>Personalized based on your progress</span>
+          {expanded && (
+          <div className="flex items-center justify-end gap-2 bg-black/20 px-4 py-2 text-xs text-text-muted">
             <button
               type="button"
               className="font-medium text-signal hover:underline"
@@ -176,6 +184,7 @@ export default function RecommendedSkills() {
               View paths
             </button>
           </div>
+          )}
         </motion.div>
       </AnimatePresence>
     </div>

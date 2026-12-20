@@ -3,7 +3,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import {
     X, ExternalLink, CheckCircle, RotateCcw, Play,
-    FileText, Beaker, Video, BookOpen, MonitorPlay, BrainCircuit
+    FileText, Beaker, Video, BookOpen, MonitorPlay, BrainCircuit, Check, Lock
 } from 'lucide-react';
 import { useGameStore } from '@/lib/store';
 import { useGameSounds } from '@/hooks/use-game-sounds';
@@ -11,6 +11,7 @@ import { calculateSkillXp } from '@/lib/gamification';
 import ChallengeModal from '../ChallengeModal';
 import { useState } from 'react';
 import { useDialogA11y } from '@/hooks/use-dialog-a11y';
+import { TIER_LABELS, type SkillNode } from '@/lib/skill-data';
 
 const getResourceIcon = (type: string) => {
     switch (type) {
@@ -69,6 +70,8 @@ export default function SkillDetailsPanel() {
     const hasQuiz = quiz && quiz.length > 0;
     const calculatedXp = calculateSkillXp(skill, nodes, streak);
     const hasBonus = calculatedXp > xpReward;
+    const requires = nodes.filter((n) => skill.data.prerequisites.includes(n.id));
+    const unlocks = nodes.filter((n) => n.data.prerequisites.includes(skill.id));
 
     return (
         <>
@@ -90,7 +93,7 @@ export default function SkillDetailsPanel() {
                         <div className="mb-5 flex items-start justify-between border-b divider-soft pb-4">
                             <div>
                                 <span className="rounded-[6px] border border-white/12 bg-surface-1 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-text-muted">
-                                    Tier {tier}
+                                    {TIER_LABELS[tier]}
                                 </span>
                                 <h2 id="skill-title" className="font-display mt-2 text-[28px] font-semibold leading-[34px] tracking-tight text-foreground">
                                     {title}
@@ -132,6 +135,13 @@ export default function SkillDetailsPanel() {
                                     </div>
                                 )}
                             </div>
+
+                            {requires.length > 0 && (
+                                <SkillLinkList title="Requires" skills={requires} onSelect={selectSkill} />
+                            )}
+                            {unlocks.length > 0 && (
+                                <SkillLinkList title="Unlocks" skills={unlocks} onSelect={selectSkill} />
+                            )}
 
                             <div>
                                 <h3 className="mb-3 font-display text-sm font-semibold tracking-wide text-foreground">
@@ -228,5 +238,46 @@ export default function SkillDetailsPanel() {
                 />
             )}
         </>
+    );
+}
+
+function SkillLinkList({
+    title,
+    skills,
+    onSelect,
+}: {
+    title: string;
+    skills: SkillNode[];
+    onSelect: (id: string) => void;
+}) {
+    return (
+        <div>
+            <h3 className="mb-2 font-display text-sm font-semibold tracking-wide text-foreground">{title}</h3>
+            <ul className="flex flex-wrap gap-1.5">
+                {skills.map((n) => {
+                    const mastered = n.data.status === 'mastered';
+                    const locked = n.data.status === 'locked';
+                    return (
+                        <li key={n.id}>
+                            <button
+                                type="button"
+                                onClick={() => onSelect(n.id)}
+                                className={`flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-xs transition-colors hover:border-signal/40 ${
+                                    mastered
+                                        ? 'border-mastery/30 bg-mastery/10 text-mastery'
+                                        : locked
+                                            ? 'border-white/10 bg-surface-1 text-text-muted'
+                                            : 'border-white/12 bg-surface-1 text-foreground/90'
+                                }`}
+                            >
+                                {mastered && <Check className="h-3 w-3" aria-hidden="true" />}
+                                {locked && <Lock className="h-3 w-3" aria-hidden="true" />}
+                                {n.data.title}
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
     );
 }

@@ -15,8 +15,6 @@
     "test:e2e:report": "playwright show-report",
     "type-check": "tsc --noEmit",
     "prepare": "npx playwright install",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
     "biome:check": "biome check .",
     "biome:fix": "biome check . --write",
     "biome:format": "biome format . --write",

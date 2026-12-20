@@ -4,9 +4,8 @@
 
 Skill Mapper is a production-grade, gamified learning platform built with modern web technologies. The architecture prioritizes **performance**, **accessibility**, **maintainability**, and **offline-first** user experiences.
 
-See `CLAUDE.md` for the complete, currently-verified stack list (including Arcjet, Trigger.dev,
-PostHog, Axiom, and Groq, added after this document was last fully revised) and the Drizzle
-scaffolding caveat. This document's architecture patterns and data flow remain accurate;
+See `CLAUDE.md` for the complete, currently-verified stack list (including Arcjet,
+PostHog, Axiom, and Groq, added after this document was last fully revised). This document's architecture patterns and data flow remain accurate;
 specific version numbers below may drift from `package.json`.
 
 ## Technology Stack

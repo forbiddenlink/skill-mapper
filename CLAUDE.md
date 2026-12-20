@@ -10,20 +10,16 @@ achievements, and progress tracking.
   default, `"use client"` only when needed)
 - Tailwind CSS 4
 - Client-side persistence via IndexedDB (`src/lib/indexeddb.ts`,
-  `src/lib/stores/idb-storage.ts`), not a server database. `drizzle-kit`
-  is installed and `drizzle.config.ts` exists, but there is no
-  `drizzle-orm` dependency and the schema file it points to (src/lib/db.ts)
-  does not exist; treat Drizzle as unused scaffolding, not live
-  infrastructure (see Gotchas).
+  `src/lib/stores/idb-storage.ts`), not a server database.
 - `@t3-oss/env-nextjs` + zod for env var validation (`src/env.ts`)
 - React Flow v11 (`reactflow`) for the skill tree, elkjs for
   layout, Motion (`motion/react`, the renamed Framer Motion; the `motion`
-  package, not `framer-motion`) for animation, xstate for state machines
+  package, not `framer-motion`) for animation
 - Arcjet for rate limiting/bot protection, Upstash Redis, Sentry, Axiom,
   PostHog, Vercel Analytics/Speed Insights
-- Groq SDK (AI), Trigger.dev (background jobs)
+- Groq SDK (AI)
 - Testing: Vitest + Testing Library (unit), Playwright (e2e, with
-  `@axe-core/playwright` for a11y), Storybook (with a11y addon)
+  `@axe-core/playwright` for a11y)
 - Lint/format: ESLint (`eslint-config-next`) is the `lint` script, but
   Biome and Prettier are also installed with their own scripts; there is
   no single enforced formatter, check which a file actually follows.
@@ -43,8 +39,6 @@ pnpm test               # vitest
 pnpm test:coverage      # vitest --coverage
 pnpm test:e2e           # playwright test
 pnpm test:e2e:report    # playwright show-report
-pnpm storybook          # storybook dev -p 6006
-pnpm build-storybook
 pnpm analyze            # ANALYZE=true next build
 ```
 
@@ -56,13 +50,11 @@ pnpm analyze            # ANALYZE=true next build
   `src/app/showcase/`
 - `src/components/`: UI components, with `src/components/skill-tree/`,
   `src/components/ui/`, `src/components/showcase/`
-- `src/lib/`: `indexeddb.ts` (client persistence), `src/lib/stores/`
-  (state, including IndexedDB-backed store adapters)
-- `src/hooks/`, `src/types/`, `src/trigger/` (Trigger.dev tasks),
-  `src/mocks/` (MSW), `src/test/` (test setup)
+- `src/lib/`: `skill-data.ts` (skill content), `src/lib/stores/`
+  (state, including the IndexedDB-backed store adapter)
+- `src/hooks/`, `src/types/`, `src/test/` (unit tests)
 - `src/env.ts`: the validated env schema, source of truth for which env
   vars this app actually reads
-- `drizzle/`: generated migrations
 - `e2e/`: Playwright specs
 - `scripts/`: `cleanup.sh`, `generate-icons.sh`
 
@@ -77,8 +69,7 @@ pnpm analyze            # ANALYZE=true next build
 ## Env vars
 
 Validated in `src/env.ts` (all currently optional):
-- Server: `AXIOM_TOKEN`, `GROQ_API_KEY`, `SENTRY_AUTH_TOKEN`,
-  `TRIGGER_PROJECT_REF`
+- Server: `AXIOM_TOKEN`, `GROQ_API_KEY`, `SENTRY_AUTH_TOKEN`
 - Client: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_AXIOM_DATASET`,
   `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_POSTHOG_KEY`,
   `NEXT_PUBLIC_SENTRY_DSN`
@@ -92,10 +83,7 @@ Used in source but not in the `src/env.ts` schema (unvalidated):
 
 ## Gotchas
 
-- Drizzle is only half-wired: `drizzle-kit` is a devDependency and
-  `drizzle.config.ts` exists, but no `drizzle-orm` runtime dependency is
-  installed, its target schema file doesn't exist, and `drizzle/` is
-  empty. The strings `postgresql` / `drizzle-orm` you'll see in
+- There is no database. The strings `postgresql` / `drizzle-orm` you'll see in
   `src/lib/skill-data.ts`, `badges.ts`, `LearningPaths.tsx`, and
   `OnboardingModal.tsx` are skill-tree content (topics the app teaches
   about), not evidence the app itself uses them.

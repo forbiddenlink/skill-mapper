@@ -47,19 +47,18 @@ The icon set referenced by `public/manifest.json` is checked in under `public/ic
 
 ### Environment variables
 
-The app runs with no configuration. All variables are optional and validated in `src/env.ts`: `GROQ_API_KEY` (AI recommendations), `ARCJET_KEY`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (rate limiting), `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_AXIOM_DATASET`, `AXIOM_TOKEN`, `TRIGGER_PROJECT_REF`. Feature toggles read in code: `NEXT_PUBLIC_ENABLE_DECAY`, `NEXT_PUBLIC_DECAY_THRESHOLD_MS`, `NEXT_PUBLIC_ENABLE_SOUND`, `NEXT_PUBLIC_ENABLE_ANIMATIONS`, `NEXT_PUBLIC_XP_PER_LEVEL`, `AI_GLOBAL_DAILY_CAP`. See `.env.example`.
+The app runs with no configuration. All variables are optional and validated in `src/env.ts`: `GROQ_API_KEY` (AI recommendations), `ARCJET_KEY`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (rate limiting), `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_AXIOM_DATASET`, `AXIOM_TOKEN`. Feature toggles read in code: `NEXT_PUBLIC_ENABLE_DECAY`, `NEXT_PUBLIC_DECAY_THRESHOLD_MS`, `NEXT_PUBLIC_ENABLE_SOUND`, `NEXT_PUBLIC_ENABLE_ANIMATIONS`, `NEXT_PUBLIC_XP_PER_LEVEL`, `AI_GLOBAL_DAILY_CAP`. See `.env.example`.
 
 ## Stack
 
 - Next.js 16, React 19, TypeScript 6, App Router
 - Tailwind CSS 4
-- Zustand for state, IndexedDB for client-side persistence (see the Gotchas note in `CLAUDE.md`
-  about the half-wired Drizzle scaffolding, there is no server database)
+- Zustand for state, IndexedDB for client-side persistence (there is no server database)
 - React Flow v11 (`reactflow`) + elkjs for the skill tree, Motion (`motion/react`, the renamed
   Framer Motion) for animation
 - Arcjet, Upstash Redis, Sentry, Axiom, PostHog for rate limiting and observability
-- Groq SDK for AI recommendations, Trigger.dev for background jobs
-- Vitest + Testing Library, Playwright (with `@axe-core/playwright`), Storybook
+- Groq SDK for AI recommendations
+- Vitest + Testing Library, Playwright (with `@axe-core/playwright`)
 
 Full stack, layout, and gotchas: see `CLAUDE.md`.
 
@@ -74,7 +73,6 @@ pnpm type-check         # tsc --noEmit
 pnpm test               # vitest
 pnpm test:coverage      # vitest --coverage
 pnpm test:e2e           # playwright test
-pnpm storybook          # storybook dev -p 6006
 pnpm analyze            # ANALYZE=true next build
 ```
 

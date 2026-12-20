@@ -96,29 +96,3 @@ Respond in JSON:
   }
   return result.data;
 }
-
-export async function generateSkillHint(
-  skillName: string,
-  difficulty: 'beginner' | 'intermediate' | 'advanced'
-): Promise<string> {
-  if (!groq) {
-    return 'Hint: Take your time and think through each step carefully.';
-  }
-
-  const completion = await groq.chat.completions.create({
-    model: 'llama-3.3-70b-versatile',
-    messages: [
-      {
-        role: 'user',
-        content: `Give a brief, helpful hint for learning "${skillName}" at the ${difficulty} level. Keep it under 50 words.`,
-      },
-    ],
-    temperature: 0.5,
-    max_tokens: 100,
-  });
-
-  return (
-    completion.choices[0]?.message?.content ||
-    'Keep practicing and you will improve!'
-  );
-}

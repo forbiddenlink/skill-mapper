@@ -1,6 +1,4 @@
-import { beforeAll, afterEach, afterAll } from 'vitest'
 import '@testing-library/jest-dom'
-import { server } from './src/mocks/server'
 
 // jsdom does not implement HTMLCanvasElement.getContext, so it returns null.
 // canvas-confetti (fired via requestAnimationFrame in some store tests) then
@@ -30,11 +28,3 @@ if (typeof HTMLCanvasElement !== 'undefined') {
   } as typeof HTMLCanvasElement.prototype.getContext
 }
 
-// Start server before all tests
-beforeAll(() => server.listen({ onUnhandledRequest: 'warn' }))
-
-// Reset handlers after each test
-afterEach(() => server.resetHandlers())
-
-// Clean up after all tests
-afterAll(() => server.close())

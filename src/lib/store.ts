@@ -26,7 +26,7 @@ export const useGameStore = create<GameState>()(
         }),
         {
             name: config.storage.key,
-            version: 7,
+            version: 8,
             storage: createJSONStorage(() => idbStateStorage),
             partialize: (state) => ({
                 nodes: state.nodes,
@@ -47,6 +47,7 @@ export const useGameStore = create<GameState>()(
                 hasOnboarded: state.hasOnboarded,
                 decayClockStartedAt: state.decayClockStartedAt,
                 customSkills: state.customSkills,
+                resetGeneration: state.resetGeneration,
             }),
             migrate: (persistedState: unknown, version: number) => {
                 const state = persistedState as Partial<GameState>;
@@ -82,6 +83,9 @@ export const useGameStore = create<GameState>()(
                 }
                 if (version < 7) {
                     next = { ...next, customSkills: next.customSkills ?? [] };
+                }
+                if (version < 8) {
+                    next = { ...next, resetGeneration: next.resetGeneration ?? 0 };
                 }
                 return next as GameState;
             },

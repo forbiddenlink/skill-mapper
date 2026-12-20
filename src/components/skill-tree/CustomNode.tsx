@@ -3,7 +3,10 @@ import { Handle, Position, NodeProps } from 'reactflow';
 import { Lock, ShieldCheck, Zap, BookOpen, TriangleAlert } from 'lucide-react';
 import clsx from 'clsx';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import type { SkillData, SkillStatus } from '@/lib/skill-data';
+import { TIER_LABELS, type SkillData, type SkillStatus } from '@/lib/skill-data';
+import { CATEGORY_META } from './ConstellationLegend';
+import { NODE_HEIGHT, NODE_WIDTH } from '@/lib/elk-layout';
+
 
 // Status is otherwise shown only by color and icon, which screen readers cannot see.
 const STATUS_LABELS: Record<SkillStatus, string> = {
@@ -22,7 +25,7 @@ type ConstellationNodeData = SkillData & {
 };
 
 const CustomNode = ({ data, selected }: NodeProps<ConstellationNodeData>) => {
-    const { status, title, tier, dimmed = false, focused = false } = data;
+    const { status, title, tier, category, xpReward, dimmed = false, focused = false } = data;
     const ref = useRef<HTMLDivElement>(null);
 
     const isLocked = status === 'locked';
@@ -67,12 +70,14 @@ const CustomNode = ({ data, selected }: NodeProps<ConstellationNodeData>) => {
             }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             style={{
+                width: NODE_WIDTH,
+                height: NODE_HEIGHT,
                 rotateX: isLocked ? 0 : rotateX,
                 rotateY: isLocked ? 0 : rotateY,
                 transformStyle: "preserve-3d",
             }}
             className={clsx(
-                "group relative flex h-[92px] w-44 items-center justify-center overflow-visible rounded-[10px] border p-2 transition-colors duration-200",
+                "group relative flex items-center gap-3 overflow-visible rounded-[10px] border py-2 pl-4 pr-3 transition-colors duration-200",
                 isLocked && "border-white/10 bg-surface-1 text-text-muted",
                 isAvailable && "cursor-pointer border-signal/50 bg-surface-2 shadow-[0_6px_16px_rgba(0,0,0,0.28)]",
                 isInProgress && "cursor-pointer border-progress/55 bg-progress/10 text-foreground",
@@ -89,6 +94,12 @@ const CustomNode = ({ data, selected }: NodeProps<ConstellationNodeData>) => {
                     className="constellation-halo pointer-events-none absolute inset-0 -z-10 rounded-[10px]"
                 />
             )}
+            {/* Track stripe: which learning track this skill belongs to */}
+            <span
+                aria-hidden
+                className="pointer-events-none absolute bottom-2 left-1.5 top-2 w-[3px] rounded-full"
+                style={{ background: CATEGORY_META[category].color, opacity: isLocked ? 0.35 : 0.9 }}
+            />
             {isDecayed && (
                 <div
                     className="pointer-events-none absolute inset-0 z-0 rounded-[10px] opacity-25"
@@ -108,31 +119,35 @@ const CustomNode = ({ data, selected }: NodeProps<ConstellationNodeData>) => {
                 )}
             />
 
-            <div className="z-10 flex translate-z-10 transform-style-3d flex-col items-center gap-1 text-center">
-                <div className="mb-0.5">
-                    {isLocked && <Lock className="h-5 w-5 opacity-70" />}
-                    {isAvailable && <Zap className="h-5 w-5 text-signal" />}
-                    {isMastered && <ShieldCheck className="h-6 w-6 text-mastery" />}
-                    {isInProgress && <BookOpen className="h-5 w-5 text-progress" />}
-                    {isDecayed && <TriangleAlert className="h-5 w-5 text-decay" />}
-                </div>
+            <div
+                className={clsx(
+                    "z-10 grid h-9 w-9 shrink-0 place-items-center rounded-[8px] border",
+                    isLocked && "border-white/10 bg-surface-2",
+                    isAvailable && "border-signal/40 bg-signal/10",
+                    isInProgress && "border-progress/40 bg-progress/15",
+                    isMastered && "border-mastery/45 bg-mastery/15",
+                    isDecayed && "border-decay/45 bg-decay/15"
+                )}
+            >
+                {isLocked && <Lock className="h-4 w-4 opacity-70" />}
+                {isAvailable && <Zap className="h-4 w-4 text-signal" />}
+                {isMastered && <ShieldCheck className="h-[18px] w-[18px] text-mastery" />}
+                {isInProgress && <BookOpen className="h-4 w-4 text-progress" />}
+                {isDecayed && <TriangleAlert className="h-4 w-4 text-decay" />}
+            </div>
 
+            <div className="z-10 flex min-w-0 flex-col gap-1 text-left">
                 <h3
                     className={clsx(
-                        "font-display line-clamp-2 translate-z-20 px-1 text-xs font-semibold tracking-wide",
+                        "font-display line-clamp-2 text-[13px] font-semibold leading-tight",
                         isLocked ? "text-text-muted" : "text-foreground"
                     )}
                 >
                     {title}
                 </h3>
-
-                <span
-                    className={clsx(
-                        "rounded-[6px] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
-                        isLocked ? "bg-surface-3 text-text-muted" : "bg-canvas/40 text-text-muted"
-                    )}
-                >
-                    {tier}
+                <span className="truncate font-mono text-[10px] uppercase tracking-wider text-text-muted">
+                    {TIER_LABELS[tier]}
+                    <span className={clsx("ml-1.5", isLocked ? "text-text-muted" : "text-reward")}>{xpReward} XP</span>
                 </span>
             </div>
 

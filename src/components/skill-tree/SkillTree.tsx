@@ -11,6 +11,7 @@ import ReactFlow, {
     Node,
     Edge,
     useReactFlow,
+    useNodesInitialized,
     ReactFlowProvider
 } from 'reactflow';
 import 'reactflow/dist/style.css';
@@ -25,6 +26,7 @@ import type { SkillNode, SkillCategory, SkillStatus } from '@/lib/skill-data';
 import { useShallow } from 'zustand/react/shallow';
 import { buildChildrenMap, type CollapsedBranches } from '@/types/skill';
 import { isOwnedByControl } from '@/lib/keyboard-target';
+import { NODE_HEIGHT, NODE_WIDTH } from '@/lib/elk-layout';
 
 /** Resolve a constellation link colour from its endpoint statuses. */
 function resolveEdgeColor(sourceStatus?: SkillStatus, targetStatus?: SkillStatus): string {
@@ -106,10 +108,11 @@ function filterByCollapsed(
  * Applies ELK layout on mount for optimal node positioning.
  */
 function SkillTreeInner() {
-    const { fitView } = useReactFlow();
+    const { fitView, setCenter } = useReactFlow();
     const hasAppliedLayout = useRef(false);
     const [collapsed, setCollapsed] = useState<CollapsedBranches>({});
     const [isAnimating, setIsAnimating] = useState(false);
+    const [layoutReady, setLayoutReady] = useState(false);
     const [hoveredId, setHoveredId] = useState<string | null>(null);
     const [activeCategories, setActiveCategories] = useState<Set<SkillCategory>>(new Set());
 
@@ -185,11 +188,50 @@ function SkillTreeInner() {
         if (hasAppliedLayout.current) return;
         hasAppliedLayout.current = true;
 
-        applyElkLayout().then(() => {
-            // Fit view after layout is applied
-            setTimeout(() => fitView({ padding: 0.1 }), 50);
+        // Saved progress restores from IndexedDB asynchronously and carries old node
+        // positions. Lay out only after that restore, or it overwrites the layout and
+        // the camera frames the wrong set of nodes.
+        const persistApi = useGameStore.persist;
+        const hydrated = persistApi?.hasHydrated?.() ?? true;
+        const afterHydration = hydrated
+            ? Promise.resolve()
+            : new Promise<void>((resolve) => {
+                const unsub = persistApi.onFinishHydration(() => {
+                    unsub();
+                    resolve();
+                });
+            });
+
+        afterHydration.then(() => applyElkLayout()).then(() => setLayoutReady(true));
+    }, [applyElkLayout]);
+
+    // Open on the learner's frontier (what they can act on now) at a readable zoom,
+    // instead of the whole 50-node atlas shrunk to illegible cards. Waits for React
+    // Flow to measure nodes, so its own init fit cannot override this one.
+    const nodesInitialized = useNodesInitialized();
+    const hasFramedFrontier = useRef(false);
+    useEffect(() => {
+        if (!layoutReady || !nodesInitialized || hasFramedFrontier.current) return;
+        hasFramedFrontier.current = true;
+        const frontier = useGameStore.getState().nodes.filter((n) => n.data.status !== 'locked');
+        requestAnimationFrame(() => {
+            if (frontier.length === 0) {
+                fitView({ padding: 0.1 });
+                return;
+            }
+            // Center on the frontier skill closest to the frontier's middle, so the
+            // camera lands on a node, not on empty space between distant branches.
+            const cx = frontier.reduce((sum, n) => sum + n.position.x, 0) / frontier.length;
+            const cy = frontier.reduce((sum, n) => sum + n.position.y, 0) / frontier.length;
+            const anchor = frontier.reduce((best, n) =>
+                Math.hypot(n.position.x - cx, n.position.y - cy) <
+                Math.hypot(best.position.x - cx, best.position.y - cy) ? n : best
+            );
+            setCenter(anchor.position.x + NODE_WIDTH / 2, anchor.position.y + NODE_HEIGHT / 2, {
+                zoom: 0.85,
+            });
         });
-    }, [applyElkLayout, fitView]);
+    }, [layoutReady, nodesInitialized, fitView, setCenter]);
 
     // Toggle collapse state for a branch
     const toggleCollapse = useCallback((skillId: string) => {
@@ -397,7 +439,7 @@ function SkillTreeInner() {
                     >
                         <Background gap={56} color="rgba(176,168,208,0.12)" className="opacity-40" />
                         <Controls
-                            className="!bottom-20 !left-3 !rounded-[10px] !border !border-white/12 !bg-surface-2 !fill-slate-200 sm:!bottom-4 sm:!left-4"
+                            className="!bottom-4 !left-16 !rounded-[10px] !border !border-white/12 !bg-surface-2 !fill-slate-200 sm:!bottom-6 sm:!left-20 md:!bottom-8 md:!left-20"
                             aria-label="Skill tree navigation controls"
                             showZoom={true}
                             showFitView={true}
@@ -406,15 +448,15 @@ function SkillTreeInner() {
                         <MiniMap
                             nodeColor={(node) => {
                                 switch (node.data.status) {
-                                    case 'mastered': return 'oklch(0.78 0.13 150)';
-                                    case 'available': return 'oklch(0.76 0.11 185)';
-                                    case 'in-progress': return 'oklch(0.72 0.1 230)';
-                                    case 'decayed': return 'oklch(0.66 0.16 28)';
-                                    default: return 'oklch(0.38 0.03 255)';
+                                    case 'mastered': return 'var(--mastery)';
+                                    case 'available': return 'var(--signal)';
+                                    case 'in-progress': return 'var(--progress)';
+                                    case 'decayed': return 'var(--decay)';
+                                    default: return 'var(--slate-700)';
                                 }
                             }}
                             maskColor="rgba(19, 16, 29, 0.72)"
-                            className="!hidden !rounded-[10px] !border !border-white/12 !bg-surface-1 md:!block"
+                            className="!hidden !bottom-8 !right-24 !m-0 !rounded-[10px] !border !border-white/12 !bg-surface-1 lg:!block"
                             ariaLabel="Skill tree minimap overview"
                         />
                     </ReactFlow>

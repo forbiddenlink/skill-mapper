@@ -16,8 +16,8 @@ async function getElk(): Promise<ELK> {
 /**
  * Node dimensions for layout calculation
  */
-export const NODE_WIDTH = 176; // w-44 = 11rem = 176px
-export const NODE_HEIGHT = 92; // h-[92px]
+export const NODE_WIDTH = 208; // w-52 = 13rem = 208px
+export const NODE_HEIGHT = 80; // h-20 = 80px
 
 /**
  * Map skill tier to ELK layer constraint for consistent vertical positioning.

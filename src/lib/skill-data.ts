@@ -2,6 +2,19 @@ import { Node, Edge } from 'reactflow';
 
 export type SkillStatus = 'locked' | 'available' | 'in-progress' | 'mastered' | 'decayed';
 export type SkillTier = 'foundation' | 'frontend-2' | 'backend-data' | 'ai-engineer' | 'systems';
+
+/** Tiers in progression order, with their display names. */
+export const SKILL_TIERS: { id: SkillTier; label: string }[] = [
+    { id: 'foundation', label: 'Foundation' },
+    { id: 'frontend-2', label: 'Frontend' },
+    { id: 'backend-data', label: 'Backend + data' },
+    { id: 'ai-engineer', label: 'AI engineer' },
+    { id: 'systems', label: 'Systems' },
+];
+
+export const TIER_LABELS = Object.fromEntries(
+    SKILL_TIERS.map((t) => [t.id, t.label])
+) as Record<SkillTier, string>;
 export type SkillCategory = 'frontend' | 'backend' | 'devops' | 'cs' | 'ml' | 'data';
 
 export interface SkillQuiz {

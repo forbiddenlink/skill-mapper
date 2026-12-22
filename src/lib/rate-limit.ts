@@ -1,5 +1,6 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
+import { limiterRedis } from './limiter-redis';
 
 /**
  * Upstash Redis-based rate limiter for API routes.
@@ -8,7 +9,7 @@ import { Redis } from '@upstash/redis';
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
-const redis = redisUrl && redisToken ? new Redis({ url: redisUrl, token: redisToken }) : null;
+const redis = redisUrl && redisToken ? limiterRedis(redisUrl, redisToken) : null;
 
 // Rate limiter for AI feedback - 10 requests per minute. Null when Redis is not
 // configured: the route then reports unavailable instead of running unmetered.

@@ -1,7 +1,7 @@
 import arcjet, { shield, detectBot } from '@arcjet/next';
 import { Ratelimit } from '@upstash/ratelimit';
-import { Redis } from '@upstash/redis';
 import { NextRequest, NextResponse } from 'next/server';
+import { limiterRedis } from '@/lib/limiter-redis';
 import { getClientIp, runLimit } from '@/lib/rate-limit';
 
 const aj = arcjet({
@@ -12,7 +12,7 @@ const aj = arcjet({
 const ratelimit =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
     ? new Ratelimit({
-        redis: Redis.fromEnv(),
+        redis: limiterRedis(process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN),
         limiter: Ratelimit.slidingWindow(20, '10 s'),
         analytics: true,
         prefix: 'rl',

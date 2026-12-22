@@ -5,6 +5,14 @@ All notable changes to the Skill Mapper project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1](https://github.com/forbiddenlink/skill-mapper/compare/v1.5.0...v1.5.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** bump next to 16.5.3 for the Dec 15 security release ([#194](https://github.com/forbiddenlink/skill-mapper/issues/194)) ([8fa1c93](https://github.com/forbiddenlink/skill-mapper/commit/8fa1c93736769b66443efffa4c30e9b5afa7c6b1))
+* **rate-limit:** turn off Upstash auto-pipelining for limiter clients ([#198](https://github.com/forbiddenlink/skill-mapper/issues/198)) ([0b0b905](https://github.com/forbiddenlink/skill-mapper/commit/0b0b905206e34be7ea16c1ac253d871fc15c53c3))
+
 ## [1.5.0](https://github.com/forbiddenlink/skill-mapper/compare/v1.4.0...v1.5.0) (2026-12-20)
 
 

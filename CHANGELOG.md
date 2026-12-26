@@ -5,6 +5,14 @@ All notable changes to the Skill Mapper project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2](https://github.com/forbiddenlink/skill-mapper/compare/v1.5.1...v1.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** upgrade Arcjet past the GOAWAY crash ([#200](https://github.com/forbiddenlink/skill-mapper/issues/200)) ([4779253](https://github.com/forbiddenlink/skill-mapper/commit/4779253f985e9da3dc71244d24859e3130683859))
+* tag PostHog events and stop sending from localhost ([#201](https://github.com/forbiddenlink/skill-mapper/issues/201)) ([683092c](https://github.com/forbiddenlink/skill-mapper/commit/683092c9500dc745c2baa98803be64bc44a8f00d))
+
 ## [1.5.1](https://github.com/forbiddenlink/skill-mapper/compare/v1.5.0...v1.5.1) (2026-12-22)
 
 

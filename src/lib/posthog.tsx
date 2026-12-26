@@ -5,9 +5,12 @@ import { PostHogProvider as PHProvider } from 'posthog-js/react'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { useEffect } from 'react'
 
+const LOCAL_HOSTS = ['localhost', '127.0.0.1']
+
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_POSTHOG_KEY) {
+    // Local production builds carry the live key, so check the host as well.
+    if (process.env.NEXT_PUBLIC_POSTHOG_KEY && !LOCAL_HOSTS.includes(window.location.hostname)) {
       posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
         api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
         person_profiles: 'identified_only',
@@ -19,6 +22,8 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           element_allowlist: ['button', 'a'],
         },
       })
+      // Every app shares one PostHog project, so each event names its app.
+      posthog.register({ app: 'skill-mapper' })
     }
   }, [])
 

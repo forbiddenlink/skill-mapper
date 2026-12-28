@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 /**
@@ -48,10 +48,17 @@ const pos = (id: string) => {
   return { x: n.x, y: n.y };
 };
 
+const subscribeNever = () => () => {};
+
 export default function DemoLoop() {
-  const reduce = useReducedMotion();
+  // The server cannot know the motion preference, so the first render must ignore
+  // it; otherwise reduced-motion visitors get a hydration mismatch.
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = hydrated && prefersReducedMotion;
   // step = how many STEPS have landed (0..STEPS.length)
-  const [step, setStep] = useState(reduce ? STEPS.length : 0);
+  const [loopStep, setLoopStep] = useState(0);
+  const step = reduce ? STEPS.length : loopStep;
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,7 +72,7 @@ export default function DemoLoop() {
       if (iv) return;
       iv = setInterval(() => {
         n = n >= STEPS.length ? 0 : n + 1;
-        setStep(n);
+        setLoopStep(n);
       }, 1500);
     };
     const stop = () => {

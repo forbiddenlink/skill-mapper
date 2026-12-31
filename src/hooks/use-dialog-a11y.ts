@@ -44,7 +44,8 @@ export function useDialogA11y<T extends HTMLElement>(
             );
 
         const focusables = getFocusable();
-        (focusables[0] ?? root).focus();
+        // A tall dialog must open at its title, not scrolled down to its first button.
+        (focusables[0] ?? root).focus({ preventScroll: true });
         document.body.style.overflow = 'hidden';
 
         const handleKeyDown = (event: KeyboardEvent) => {
